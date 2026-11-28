@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet">
-<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link href="vendor/maplibre-gl.css" rel="stylesheet">
 <style>
 :root{
   --paper:#f2eee3; --card:#fbf9f3; --ink:#1b1a17; --sub:#5d5a52; --rule:#1b1a17; --hair:#cfc9b8;
@@ -209,6 +209,7 @@ footer p{margin:0 0 8px}
   .mast nav a:first-child{display:none}
 }
 </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23111%22/%3E%3Ctext x=%2232%22 y=%2244%22 font-size=%2234%22 text-anchor=%22middle%22 fill=%22%23ffd43b%22 font-family=%22sans-serif%22 font-weight=%22900%22%3E%E6%B4%97%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 <header class="mast"><div class="wrap">
@@ -313,6 +314,7 @@ footer p{margin:0 0 8px}
         <option value="photo" selected>最新の空中写真</option>
         <option value="std">いまの地図</option>
       </select></label>
+      <label class="chk" style="display:flex;align-items:center;gap:6px;font-weight:600"><input type="checkbox" id="pinsOn"> ランキングで調べた全地点を地図に表示<small style="font-weight:400;color:var(--sub)">（<b style="color:#1f6feb">●</b>明治に水・田・湿地　<b style="color:#8a8a8a">●</b>それ以外）</small></label>
     </div>
     <div class="swipe" id="swipe">
       <div class="m" id="mapL"></div>
@@ -338,7 +340,8 @@ footer p{margin:0 0 8px}
 </main>
 
 <footer><div class="wrap">
-  <p><b>出典</b>：国土地理院（地理院タイル〔標準地図・淡色地図・空中写真・1945〜50年米軍撮影写真・1961〜69年写真・1974〜78年写真・標高〕、ベクトルタイル「地形分類」、明治期の低湿地データ、治水地形分類図、住所検索・逆ジオコーダ）／国土交通省 ハザードマップポータルサイト（洪水・高潮・津波浸水想定、土砂災害警戒区域）／Wikimedia Commons。地図データは各出典のものを加工せずに表示しています。</p>
+  <p><b>運営方針</b>：特定の土地や地域の価値を下げたり、不安をあおったりするためのサイトではありません。昔の地図・写真・地形データを機械的に重ねた結果で、土地の安全性を判定するものではありません。気になる場合は自治体のハザードマップや専門家にご確認ください。判定の誤りや旧地名・由来の情報は<a href="https://github.com/arai-sarai-data/zenreki/issues/new" target="_blank" rel="noopener">GitHubのIssue</a>か、Xの @arai_sarai_data までお寄せください。確認できたものは反映し、履歴はGitHubに残します。</p>
+  <p><b>出典</b>：国土地理院（地理院タイル〔標準地図・淡色地図・空中写真・1945〜50年米軍撮影写真・1961〜69年写真・1974〜78年写真・標高〕、ベクトルタイル「地形分類」、明治期の低湿地データ、治水地形分類図、住所検索・逆ジオコーダ）／国土交通省 ハザードマップポータルサイト（洪水・高潮・津波浸水想定、土砂災害警戒区域）／Wikimedia Commons／『歴史的行政区域データセットβ版』（CODH作成, doi:10.20676/00000447, CC BY 4.0）。地図データは各出典のものを加工せずに表示しています。</p>
   <p><b>注意</b>：表示は各機関の公開データを機械的に読み取ったもので、その土地の安全・危険を保証するものではありません。明治期の地図は位置が最大100mほどずれることがあります。想定がない場所は「想定区域外」ではなく「データなし」の場合もあります。家探しなどの判断には、自治体のハザードマップや重要事項説明で必ず確認してください。</p>
   <p>入力した住所は保存しません。共有リンクには町丁目までしか入りません。</p>
   <p>作った人：洗井 浚（<a href="https://x.com/arai_sarai_data" target="_blank" rel="noopener">@arai_sarai_data</a>）</p>
@@ -347,7 +350,7 @@ footer p{margin:0 0 8px}
 <div class="row"><a id="cardSave" download="zenreki.png" href="#">画像を保存</a><button class="ghost" id="cardClose" type="button">閉じる</button><small>スマホは画像を長押しで保存できます。Xには画像と一緒にリンクを貼ってください。</small></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="vendor/maplibre-gl.js"></script>
 <script>
 "use strict";
 /* ---------- 定数 ---------- */
@@ -538,6 +541,7 @@ async function lookup(lat,lon,hintLabel,meta){
   current=d;
   render(d);status("");
   oldPhoto(lat,lon,my);
+  oldNames(lat,lon,my);
   commons(lat,lon,my);
   flyAll(lat,lon,16);setPin(lat,lon);
 }
@@ -591,6 +595,7 @@ function render(d){
   rows.push(row("明治前期〜中期","1880〜1910年ごろ",
     d.swale?`<span class="what">${esc(d.swale[1])}</span>`:`<span class="what">低湿地の記録なし</span>`,
     d.swale?(d.swale[2]==="dry"?"当時の2万分の1地図による。低湿地ではない土地として記録。":"当時の2万分の1地図に、水や湿った土地として描かれています。"):"田・沼・川としては描かれていないか、データの整備範囲外です。"));
+  rows.push(`<tr id="oldNm"><td class="when">市町村の移り変わり<small>1920年〜</small></td><td><span class="what">昔の市町村名を調べています…</span></td></tr>`);
   rows.push(row("昭和20〜25年","1945〜50年","<span class='what'>米軍が空中写真を撮影</span>",`右上の写真欄。<a href="#compare" data-era="usa">今と見比べる</a>`));
   rows.push(row("昭和36〜44年","1961〜69年","<span class='what'>国が空中写真を撮影</span>",`<a href="#compare" data-era="old">今と見比べる</a>`));
   if(d.lf2)rows.push(row("戦後〜","造成",`<span class="what">${esc(d.lf2.n)}</span>`,esc(d.lf2.d)));
@@ -714,7 +719,7 @@ function initMaps(){
   sync(mapL,mapR);sync(mapR,mapL);
   [mapL,mapR].forEach(m=>{
     m.on("click",e=>lookup(e.lngLat.lat,e.lngLat.lng));
-    m.on("style.load",()=>drawTrack(m));
+    m.on("style.load",()=>{drawTrack(m);addPins(m)});
     m.getCanvas().style.cursor="crosshair";
   });
   labels();
@@ -1010,6 +1015,53 @@ const QP=new URLSearchParams(location.search),qa=QP.get("a"),qll=(QP.get("ll")||
 if(qll.length===2&&qll.every(v=>isFinite(v)&&v!==0))lookup(qll[0],qll[1],QP.get("n")||null,{named:true});
 else if(qa){$("#q").value=qa;search(qa)}
 if(location.hash==="#battle")setTimeout(()=>$("#battle").scrollIntoView(),300);
+
+// ===== ランキングの全地点を地図に重ねる =====
+let PINS=null;
+const WETS=new Set(["水底","干拓","旧河道","水面","干潟","田圃","湿地","塩田"]);
+async function pinData(){
+  if(PINS)return PINS;const N=await placeNames();
+  PINS={type:"FeatureCollection",features:[...N.values()].filter(x=>x.la&&x.lo).map(x=>({type:"Feature",geometry:{type:"Point",coordinates:[x.lo,x.la]},properties:{n:x.n,w:WETS.has(x.s)?1:0}}))};
+  return PINS;
+}
+function addPins(m){
+  if(!$("#pinsOn")||!$("#pinsOn").checked||!PINS||!m.isStyleLoaded())return;
+  if(!m.getSource("pins"))m.addSource("pins",{type:"geojson",data:PINS});
+  if(!m.getLayer("pins"))m.addLayer({id:"pins",type:"circle",source:"pins",paint:{"circle-radius":["interpolate",["linear"],["zoom"],5,2.5,12,6,16,9],"circle-color":["case",["==",["get","w"],1],"#1f6feb","#8a8a8a"],"circle-stroke-color":"#fff","circle-stroke-width":1,"circle-opacity":.9}});
+}
+function removePins(m){["pins"].forEach(id=>{if(m.getLayer(id))m.removeLayer(id)});if(m.getSource("pins"))m.removeSource("pins");}
+document.addEventListener("change",async e=>{
+  if(e.target.id!=="pinsOn")return;
+  if(e.target.checked){status("地点を読み込み中…");await pinData();status("");[mapL,mapR].forEach(m=>m&&addPins(m));toast(PINS.features.length.toLocaleString()+"か所を表示しました。点をクリックすると前歴を調べます");}
+  else [mapL,mapR].forEach(m=>m&&removePins(m));
+});
+
+// ===== 昔の市町村名（歴史的行政区域データセットβ版・CODH） =====
+const ON_DATES=[["19201231","1920年"],["19501001","1950年"],["19701001","1970年"],["20001001","2000年"],["20230101","2023年"]];
+const ON_CACHE=new Map();
+function onPip(pt,ring){let ins=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];if(((yi>pt[1])!=(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))ins=!ins;}return ins;}
+async function onTopo(d,pp){const u=`https://geoshape.ex.nii.ac.jp/city/topojson/${d}/${pp}/${pp}_city_dc.i.topojson`;
+  if(!ON_CACHE.has(u))ON_CACHE.set(u,fetch(u).then(r=>r.ok?r.json():null).then(tp=>{if(!tp)return null;const T=tp.transform;
+    const arcs=tp.arcs.map(a=>{let x=0,y=0;return a.map(p=>{if(T){x+=p[0];y+=p[1];return [x*T.scale[0]+T.translate[0],y*T.scale[1]+T.translate[1]];}return p;});});
+    const ring=r=>{const o=[];r.forEach((i,k)=>{const a=i<0?arcs[~i].slice().reverse():arcs[i];(k?a.slice(1):a).forEach(p=>o.push(p));});return o;};
+    return tp.objects.city.geometries.map(g=>({p:g.properties,polys:(g.type==="Polygon"?[g.arcs]:g.type==="MultiPolygon"?g.arcs:[]).map(poly=>poly.map(ring))}));}).catch(()=>null));
+  return ON_CACHE.get(u);}
+async function oldNames(lat,lon,my){
+  const td=()=>document.querySelector("#oldNm td:last-child");
+  try{
+    const j=await (await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`)).json();
+    const mc=j&&j.results&&String(j.results.muniCd||"");if(!mc)throw 0;const pp=mc.padStart(5,"0").slice(0,2);
+    const res=[];
+    for(const [d,lab] of ON_DATES){const G=await onTopo(d,pp);if(my!==seq)return;
+      const h=G&&G.find(g=>g.polys.some(poly=>onPip([lon,lat],poly[0])&&!poly.slice(1).some(hh=>onPip([lon,lat],hh))));
+      res.push([lab,h?[h.p.N03_002,h.p.N03_003,h.p.N03_004].filter(Boolean).join(""):null]);}
+    const ok=res.filter(r=>r[1]);if(!ok.length)throw 0;
+    const chain=[];ok.forEach(r=>{if(!chain.length||chain[chain.length-1][1]!==r[1])chain.push(r);});
+    if(td())td().innerHTML=`<span class="what">${chain.map(r=>`${r[0]} <b>${esc(r[1])}</b>`).join(" → ")}</span><div class="note" style="font-size:12px;color:var(--sub)">${chain.length>1?"合併などで所属する市町村が変わっています。":"1920年以降、所属する市町村の名前は変わっていません。"}境界は簡略化したデータで判定しているため、境界の近くでは隣の市町村になることがあります。出典：『歴史的行政区域データセットβ版』（CODH作成）。</div>`;
+  }catch(e){if(my===seq&&td())td().innerHTML=`<span class="what">判定できませんでした</span>`;}
+}
 </script>
+<script src="aswk-footer.js" defer></script>
+<script src="i18n-kit.js" defer></script>
 </body>
 </html>
