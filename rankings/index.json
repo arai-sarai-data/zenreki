@@ -1,5 +1,5 @@
 {
- "latest": "station",
+ "latest": "stadium",
  "themes": {
   "station": {
    "title": "駅",
@@ -44,8 +44,8 @@
   "stadium": {
    "title": "スタジアム・球場",
    "lead": "全国のスタジアム・球場",
-   "updated": "2026-11-22",
-   "total": 549,
+   "updated": "2026-12-01",
+   "total": 551,
    "wetPct": 34,
    "seaPct": 12
   },
@@ -85,5 +85,5 @@
   "shrine",
   "temple"
  ],
- "next": "スタジアム・球場"
+ "next": "空港・テーマパーク・動物園"
 }
