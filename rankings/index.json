@@ -1,5 +1,5 @@
 {
- "latest": "stadium",
+ "latest": "leisure",
  "themes": {
   "station": {
    "title": "駅",
@@ -52,8 +52,8 @@
   "leisure": {
    "title": "空港・テーマパーク・動物園",
    "lead": "全国の空港・テーマパーク・動物園",
-   "updated": "2026-11-22",
-   "total": 458,
+   "updated": "2027-01-01",
+   "total": 459,
    "wetPct": 22,
    "seaPct": 10
   },
@@ -85,5 +85,5 @@
   "shrine",
   "temple"
  ],
- "next": "空港・テーマパーク・動物園"
+ "next": "有名な神社"
 }
